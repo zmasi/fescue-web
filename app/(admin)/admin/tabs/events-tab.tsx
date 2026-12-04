@@ -21,6 +21,7 @@ import {
   removeRsvpAction,
 } from '../actions';
 import { DiscordNotifyButton } from '../components/discord-notify-button';
+import { AnnouncementDialog, AnnouncementHistory } from '../components/push-announcements';
 
 const EVENT_TIME_OPTIONS = Array.from({ length: 72 }, (_, i) => {
   const totalMins = 6 * 60 + i * 15;
@@ -36,14 +37,18 @@ export function EventsTab({
   events,
   eventRsvps,
   discordEnabled,
+  pushEnabled,
 }: {
   events: Event[];
   eventRsvps: EventRsvpWithMember[];
   discordEnabled: boolean;
+  pushEnabled: boolean;
 }) {
   const { message, isPending, run } = useActionState();
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
+  const [announcement, setAnnouncement] = useState<{ event: Event | null } | null>(null);
+  const [historyVersion, setHistoryVersion] = useState(0);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -117,6 +122,13 @@ export function EventsTab({
   return (
     <div className='space-y-6'>
       <StatusMessage message={message} />
+      {pushEnabled && (
+        <AnnouncementHistory version={historyVersion} onCompose={() => setAnnouncement({ event: null })} />
+      )}
+      {pushEnabled && announcement && (
+        <AnnouncementDialog event={announcement.event} onClose={() => setAnnouncement(null)}
+          onSent={() => setHistoryVersion(v => v + 1)} />
+      )}
 
       {/* Create / Edit form */}
       <AdminSection
@@ -266,7 +278,7 @@ export function EventsTab({
 
               return (
                 <div key={event.id} className='border border-cream-mid bg-white'>
-                  <div className='px-4 sm:px-5 py-4 flex items-start gap-4 sm:gap-6'>
+                  <div className='px-4 sm:px-5 py-4 flex flex-wrap items-start gap-4 sm:gap-6'>
                     {/* Date/time */}
                     <div className='flex-shrink-0 w-20'>
                       <p className='font-mono text-xs text-gold uppercase tracking-[0.12em]'>
@@ -299,7 +311,7 @@ export function EventsTab({
                     </div>
 
                     {/* Actions */}
-                    <div className='flex gap-3 flex-shrink-0 items-center'>
+                    <div className='flex w-full flex-wrap gap-3 items-center md:w-auto'>
                       <button
                         onClick={() => startEdit(event)}
                         className='font-mono text-[10px] uppercase tracking-[0.15em] text-gold hover:text-navy transition-colors'
@@ -307,6 +319,12 @@ export function EventsTab({
                         Edit
                       </button>
                       {discordEnabled && <DiscordNotifyButton event={event} />}
+                      {pushEnabled && (
+                        <button type="button" onClick={() => setAnnouncement({ event })}
+                          className="border border-current px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-navy">
+                          Notify members
+                        </button>
+                      )}
                       <ConfirmButton
                         disabled={isPending}
                         onConfirm={() => run(() => deleteEventAction(event.id))}

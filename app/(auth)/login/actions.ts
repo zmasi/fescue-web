@@ -5,9 +5,11 @@ import { createClient } from '@/lib/supabase/server'
 import { loginSchema } from '@/lib/validations/auth'
 import type { LoginInput } from '@/lib/validations/auth'
 import { loginErrorMessage } from '@/lib/utils/auth-errors'
+import { memberDestination } from '@/lib/pwa/member-destination'
 
 export async function loginAction(
   input: LoginInput,
+  next?: string,
 ): Promise<{ error: string } | never> {
   const parsed = loginSchema.safeParse(input)
   if (!parsed.success) {
@@ -24,5 +26,5 @@ export async function loginAction(
     return { error: loginErrorMessage(error) }
   }
 
-  redirect('/dashboard')
+  redirect(memberDestination(next))
 }

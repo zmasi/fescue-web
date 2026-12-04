@@ -7,12 +7,15 @@ import { getUpcomingMemberBookings } from '@/lib/supabase/queries/bookings';
 import { BulletinPostCard } from '@/components/bulletin/bulletin-post';
 import { UpcomingEvents } from '@/components/bulletin/upcoming-events';
 import { UpcomingReservations } from '@/components/reservations/upcoming-reservations';
+import { getPushPublicKey } from '@/lib/push/config';
+import { MemberNotifications } from '@/components/member-notifications';
 
 export const metadata = {
   title: 'Dashboard — Fescue',
 };
 
 export default async function DashboardPage() {
+  const pushKey = getPushPublicKey();
   const supabase = await createClient();
   const {
     data: { user },
@@ -57,6 +60,8 @@ export default async function DashboardPage() {
       <OrnamentDivider className='mb-10' />
 
       {/* Quick actions */}
+      {pushKey && <MemberNotifications publicKey={pushKey} dashboard />}
+
       <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch mb-10'>
         <QuickAction
           href='/calendar'

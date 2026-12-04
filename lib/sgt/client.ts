@@ -42,6 +42,9 @@ async function _fetchSgtApiKey(): Promise<string> {
 }
 
 async function getSgtApiKey(): Promise<string> {
+  if (process.env.NEXT_PUBLIC_MEMBER_APP_DEMO === '1' || !process.env.SGT_USERNAME || !process.env.SGT_PASSWORD) {
+    throw new Error('Tournament provider is not configured.')
+  }
   // Return cached key if still valid (with 5-minute buffer)
   if (cache.key && Date.now() < cache.expiresAt - 5 * 60 * 1000) {
     return cache.key

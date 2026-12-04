@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { MemberNav } from '@/components/ui/member-nav'
+import { MemberTheme } from '@/components/ui/member-theme'
 import { AnnouncementBanner } from '@/components/ui/announcement-banner'
 import { getAnnouncement } from '@/lib/sanity/queries'
 
@@ -19,18 +20,9 @@ export default async function MemberLayout({ children }: { children: React.React
 
   const activeAnnouncement = announcement?.isActive ? announcement : null
 
-  const darkMode = member?.dark_mode ?? false
-  const highContrast = member?.high_contrast ?? false
-  const themeScript = [
-    darkMode && "document.documentElement.classList.add('dark-mode');",
-    highContrast && "document.documentElement.classList.add('high-contrast');",
-  ].filter(Boolean).join('')
-
   return (
     <div className="min-h-screen bg-cream-light">
-      {themeScript && (
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      )}
+      <MemberTheme dark={!!member?.dark_mode} contrast={!!member?.high_contrast} />
       <MemberNav
         memberName={member?.full_name ?? ''}
         isAdmin={member?.is_admin ?? false}

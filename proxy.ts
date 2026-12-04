@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { fetchWithTimeout } from '@/lib/supabase/fetch-with-timeout'
+import { memberDestination } from '@/lib/pwa/member-destination'
 
 const MEMBER_ROUTES = ['/dashboard', '/calendar', '/reservations', '/account', '/tournaments', '/workbench', '/bay-setup', '/events', '/members']
 const ADMIN_ROUTES = ['/admin', '/studio']
@@ -12,7 +13,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Token-gated at the page/route handler level — no Supabase session required
-  if (pathname.startsWith('/display') || pathname.startsWith('/api/display')) {
+  if (pathname === '/app' || pathname.startsWith('/display') || pathname.startsWith('/api/display')) {
     return NextResponse.next({ request })
   }
 
@@ -61,6 +62,8 @@ export async function proxy(request: NextRequest) {
   if (!user && (isMemberRoute || isAdminRoute)) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
+    url.search = ''
+    if (isMemberRoute) url.searchParams.set('next', memberDestination(pathname + request.nextUrl.search))
     return NextResponse.redirect(url)
   }
 
@@ -76,8 +79,7 @@ export async function proxy(request: NextRequest) {
       if (member?.is_admin) return supabaseResponse
     }
     const url = request.nextUrl.clone()
-    url.pathname = '/dashboard'
-    return NextResponse.redirect(url)
+    return NextResponse.redirect(new URL(isAuthRoute ? memberDestination(url.searchParams.get('next')) : '/dashboard', url))
   }
 
   // Admin route — check is_admin in the members table
@@ -119,6 +121,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Run on all routes except static assets
-    '/((?!monitoring|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!monitoring|_next/static|_next/image|favicon.ico|sw\\.js$|manifest\\.webmanifest$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { CancelBookingButton } from './cancel-button'
 import { ContactInfoSection, EmailPreferencesSection } from './profile-form'
 import { SuggestionForm } from './suggestion-form'
+import { getPushPublicKey } from '@/lib/push/config'
+import { MemberNotifications } from '@/components/member-notifications'
 import type { BookingWithBay } from '@/lib/supabase/types'
 
 export const metadata = {
@@ -11,6 +13,7 @@ export const metadata = {
 }
 
 export default async function AccountPage() {
+  const pushKey = getPushPublicKey()
   const supabase = await createClient()
   const {
     data: { user },
@@ -101,6 +104,8 @@ export default async function AccountPage() {
           />
 
           {/* ── Club suggestions ── */}
+          {pushKey && <MemberNotifications publicKey={pushKey} />}
+
           {!!process.env.DISCORD_SUGGESTIONS_WEBHOOK_URL && (
             <AccountCard label="Club Suggestions" icon="✉">
               <SuggestionForm />

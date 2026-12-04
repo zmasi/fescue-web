@@ -11,19 +11,25 @@ import { Button } from '@/components/ui/button'
 import { createClient } from '@/lib/supabase/client'
 import { submitLogin } from '@/lib/utils/submit-login'
 
-export function LoginForm() {
+export function LoginForm({ next = '/dashboard' }: { next?: string }) {
   const [serverError, setServerError] = useState<string | null>(null)
   const [googleLoading, setGoogleLoading] = useState(false)
 
   async function handleGoogleSignIn() {
     setGoogleLoading(true)
     const supabase = createClient()
-    await supabase.auth.signInWithOAuth({
+    const callback = new URL('/auth/callback', window.location.origin)
+    callback.searchParams.set('next', next)
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`,
+        redirectTo: callback.toString(),
       },
     })
+    if (error) {
+      setGoogleLoading(false)
+      setServerError('Google sign-in could not start. Please try again.')
+    }
   }
 
   const {
@@ -36,7 +42,7 @@ export function LoginForm() {
 
   async function onSubmit(data: LoginInput) {
     setServerError(null)
-    const message = await submitLogin(() => loginAction(data))
+    const message = await submitLogin(() => loginAction(data, next))
     if (message) setServerError(message)
   }
 

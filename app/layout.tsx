@@ -33,6 +33,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://fescuegolfclub.com'),
   title: "Fescue Golf Club",
   description: "Private golf simulator club membership",
+  icons: { apple: '/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'Fescue', statusBarStyle: 'default' },
 };
 
 export default function RootLayout({
@@ -44,7 +46,7 @@ export default function RootLayout({
     <html lang="en" className={`${playfair.variable} ${libreBaskerville.variable} ${dmMono.variable} ${pinyonScript.variable}`}>
       <head>
         {/* Meta Pixel Code — https://developers.facebook.com/docs/meta-pixel */}
-        <Script
+        {process.env.NEXT_PUBLIC_MEMBER_APP_DEMO !== '1' && <><Script
           id="meta-pixel"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
@@ -71,7 +73,7 @@ export default function RootLayout({
             src="https://www.facebook.com/tr?id=1347176490587871&ev=PageView&noscript=1"
             alt=""
           />
-        </noscript>
+        </noscript></>}
       </head>
       <body className="antialiased">{children}</body>
     </html>

@@ -2,12 +2,14 @@ import { createClient } from 'next-sanity'
 import { createImageUrlBuilder } from '@sanity/image-url'
 import type { SanityImageAsset } from './types'
 
-const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? ''
+const projectId = process.env.NEXT_PUBLIC_MEMBER_APP_DEMO === '1'
+  ? 'member-app-demo'
+  : process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? ''
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET ?? 'production'
 const apiVersion = '2024-01-01'
 
 export function isSanityConfigured(): boolean {
-  return !!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
+  return process.env.NEXT_PUBLIC_MEMBER_APP_DEMO !== '1' && !!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
 }
 
 // Read client — CDN-cached, safe to use in Server Components

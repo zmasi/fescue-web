@@ -14,6 +14,7 @@ import { getAllTournaments } from '@/lib/supabase/queries/tournaments'
 import { getRegistrationsForTournaments } from '@/lib/supabase/queries/tournament-registrations'
 import { AdminClient } from './admin-client'
 import { DashboardStats } from './dashboard-stats'
+import { getPushPublicKey } from '@/lib/push/config'
 
 export const metadata = {
   title: 'Admin — Fescue',
@@ -32,11 +33,11 @@ export default async function AdminPage() {
 
   const { data: member } = await supabase
     .from('members')
-    .select('is_admin')
+    .select('is_admin, is_active')
     .eq('id', user.id)
     .single()
 
-  if (!member?.is_admin) redirect('/dashboard')
+  if (!member?.is_admin || !member.is_active) redirect('/dashboard')
 
   // Parallel data fetch
   const [members, pendingInvites, requests, joinRequests, todaysBookings, guestLeads, blackoutPeriods, bays, bookingsThisWeek, events, tournaments] = await Promise.all([
@@ -102,6 +103,7 @@ export default async function AdminPage() {
         tournaments={tournaments}
         tournamentRegistrations={tournamentRegistrations}
         discordEnabled={!!process.env.DISCORD_WEBHOOK_URL}
+        pushEnabled={!!getPushPublicKey()}
       />
     </div>
   )

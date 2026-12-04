@@ -2,19 +2,18 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { memberDestination } from '@/lib/pwa/member-destination'
 
 // Supabase PKCE auth callback — exchanges the one-time code for a session,
 // then redirects to the originally requested page (e.g. /account/reset-password).
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const code = searchParams.get('code')
-  const rawNext = searchParams.get('next') ?? '/dashboard'
-  // Reject anything that isn't a plain path to prevent open redirect abuse
-  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard'
+  const next = memberDestination(searchParams.get('next'))
 
   // Use the public app URL as the origin so reverse-proxy setups (e.g. Railway)
   // don't redirect to the internal localhost address.
-  const origin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '') ?? ''
+  const origin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '') || request.nextUrl.origin
 
   if (code) {
     const supabase = await createClient()

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { AuthCard } from '@/components/ui/auth-card'
 import { LoginForm } from './login-form'
+import { memberDestination } from '@/lib/pwa/member-destination'
 
 export const metadata = {
   title: 'Sign In — Fescue Golf Club',
@@ -9,9 +10,9 @@ export const metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; next?: string }>
 }) {
-  const { error } = await searchParams
+  const { error, next } = await searchParams
 
   return (
     <AuthCard
@@ -31,7 +32,7 @@ export default async function LoginPage({
           No membership found for that Google account. Contact the club to request access.
         </p>
       )}
-      <LoginForm />
+      <LoginForm next={memberDestination(next)} />
     </AuthCard>
   )
 }

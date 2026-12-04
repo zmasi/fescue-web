@@ -15,6 +15,34 @@ export type Member = {
   dark_mode: boolean
 }
 
+export type PushSubscriptionRow = {
+  id: string
+  member_id: string
+  platform: 'web' | 'ios' | 'android'
+  endpoint: string
+  p256dh: string | null
+  auth: string | null
+  user_agent: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type PushSendRow = {
+  id: string
+  sender_id: string
+  sender_name: string
+  created_at: string
+  title: string
+  body: string
+  url: string
+  recipient_ids: string[]
+  members: number
+  devices: number
+  delivered: number
+  failed: number
+  status: 'sending' | 'complete' | 'interrupted'
+}
+
 export type Invite = {
   id: string
   email: string

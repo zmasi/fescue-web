@@ -29,6 +29,7 @@ type Props = {
   tournaments: Tournament[];
   tournamentRegistrations: TournamentRegistrationWithMember[];
   discordEnabled: boolean;
+  pushEnabled: boolean;
 };
 
 export function AdminClient({
@@ -45,6 +46,7 @@ export function AdminClient({
   tournaments,
   tournamentRegistrations,
   discordEnabled,
+  pushEnabled,
 }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>('invites');
 
@@ -111,7 +113,7 @@ export function AdminClient({
         <BlackoutDatesTab blackoutPeriods={blackoutPeriods} bays={bays} />
       )}
       {activeTab === 'events' && (
-        <EventsTab events={events} eventRsvps={eventRsvps} discordEnabled={discordEnabled} />
+        <EventsTab events={events} eventRsvps={eventRsvps} discordEnabled={discordEnabled} pushEnabled={pushEnabled} />
       )}
       {activeTab === 'tournaments' && (
         <TournamentsTab
