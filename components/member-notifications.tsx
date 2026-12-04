@@ -21,7 +21,17 @@ async function inspectDevice(publicKey: string): Promise<DeviceState> {
   if (!sub) return 'off'
   const status = await deviceStatus(sub.endpoint)
   if ('error' in status) throw new Error(status.error)
-  return status.data && hasCurrentKey(sub, publicKey) && Notification.permission === 'granted' ? 'on' : 'off'
+  if (status.data && hasCurrentKey(sub, publicKey) && Notification.permission === 'granted') return 'on'
+  // A shared browser may still receive pushes for a previous account. Revoke
+  // the local endpoint before reporting Off for the signed-in member.
+  if (status.data) {
+    const removed = await unsubscribeDevice(sub.endpoint)
+    if ('error' in removed) throw new Error(removed.error)
+  }
+  if (!(await sub.unsubscribe()) && (await registration.pushManager.getSubscription())?.endpoint === sub.endpoint) {
+    throw new Error('Could not disconnect this browser subscription.')
+  }
+  return 'off'
 }
 
 function applicationServerKey(publicKey: string) {

@@ -62,13 +62,14 @@ describe('member notifications', () => {
     expect(subscription.unsubscribe).toHaveBeenCalledOnce()
   })
 
-  it('checks the authenticated owner of an existing endpoint before showing an enabled switch', async () => {
+  it('revokes an earlier account’s browser endpoint before reporting the device is off', async () => {
     getSubscription.mockResolvedValue(subscription)
     vi.mocked(deviceStatus).mockResolvedValue({ data: false })
     render(<MemberNotifications publicKey="AQ" />)
     expect(await screen.findByRole('switch')).toHaveAttribute('aria-checked', 'false')
     expect(deviceStatus).toHaveBeenCalledWith(endpoint)
-    expect(subscription.unsubscribe).not.toHaveBeenCalled()
+    expect(subscription.unsubscribe).toHaveBeenCalledOnce()
+    expect(unsubscribeDevice).not.toHaveBeenCalled()
   })
 
   it('keeps the switch available after a server error and rolls back the new device subscription', async () => {
