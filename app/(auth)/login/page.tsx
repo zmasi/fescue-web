@@ -32,6 +32,11 @@ export default async function LoginPage({
           No membership found for that Google account. Contact the club to request access.
         </p>
       )}
+      {error === 'membership_unavailable' && (
+        <p role="alert" className="mb-4 text-sm text-navy">
+          We couldn’t verify your membership. Please try signing in again.
+        </p>
+      )}
       <LoginForm next={memberDestination(next)} />
     </AuthCard>
   )

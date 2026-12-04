@@ -26,24 +26,27 @@ export async function GET(request: NextRequest) {
       // require a prior member record to get the link.
       const isOAuth = user.app_metadata?.provider !== 'email'
       if (isOAuth) {
-        // Some OAuth providers (e.g. Apple) omit the email on repeat sign-ins.
-        // Treat a missing email as no match — delete the auth entry and reject.
-        if (!user.email) {
-          const admin = createAdminClient()
-          await admin.auth.admin.deleteUser(user.id)
-          return NextResponse.redirect(`${origin}/login?error=not_a_member`)
-        }
         const admin = createAdminClient()
-        const { data: member } = await admin
+        // The Auth UUID is the membership key even if the provider omits an email.
+        const { data: member, error: lookupError } = await admin
           .from('members')
-          .select('id')
-          .eq('email', user.email)
+          .select('id,is_active')
+          .eq('id', user.id)
           .maybeSingle()
 
-        if (!member) {
-          // No membership found — delete the auth user and reject the sign-in
-          await admin.auth.admin.deleteUser(user.id)
-          return NextResponse.redirect(`${origin}/login?error=not_a_member`)
+        if (lookupError || !member?.is_active) {
+          await supabase.auth.signOut({ scope: 'local' })
+          // Preserve the existing invitation flow's cleanup only for a confirmed
+          // missing profile and a newly created single-provider identity.
+          const ageMs = Date.now() - Date.parse(user.created_at)
+          const freshSignup = ageMs >= 0 && ageMs < 60_000
+          if (!lookupError && !member && freshSignup && user.app_metadata?.providers?.length === 1) {
+            await admin.auth.admin.deleteUser(user.id)
+          }
+          const login = new URL('/login', origin)
+          login.searchParams.set('error', lookupError ? 'membership_unavailable' : 'not_a_member')
+          login.searchParams.set('next', next)
+          return NextResponse.redirect(login)
         }
       }
 
